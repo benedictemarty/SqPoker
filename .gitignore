@@ -1,0 +1,10 @@
+build/
+/poker.rom
+/poker.wav
+/poker.imd
+/phosquale.cfg
+/etats/
+/impressions/
+__pycache__/
+CHANGELOG.md
+ROADMAP.md
