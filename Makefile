@@ -9,7 +9,7 @@ B := build
 SYM = $$(awk '$$1 == "$(1)" { print $$2 }' $B/poker.sym)
 FCB = od -An -v -tx1 $(1) | sed 's/ \(..\)/,$$\1/g; s/^,/        FCB /' > $(2)
 
-.PHONY: all run run-cassette run-disquette tests phosquale clean
+.PHONY: dist all run run-cassette run-disquette tests phosquale clean
 .DELETE_ON_ERROR:
 all: poker.rom poker.wav poker.imd
 $B:
@@ -63,5 +63,13 @@ $B/poker-sqdos.imd: $B/POKER.CMD $B/disque phosquale
 tests: all $B/test_poker $B/poker-sqdos.imd
 	$B/test_poker poker.rom $B/poker.sym cartes/cartes.txt $(TOUT)
 	$B/test_poker SUPPORTS $B/poker.jeu $B/poker.sym $B/cartes.bin poker.wav poker.imd $B/poker-sqdos.imd
+# dossier pour le catalogue Prophet, build/paquet/poker-squale, et sa jaquette
+VERSION := $(shell sed -n 's/.*Version \([0-9.]*[0-9]\).*/\1/p' README.md)
+dist: all $B/test_poker
+	rm -rf $B/paquet && mkdir -p $B/paquet/poker-squale $B/ecrans
+	cp poker.rom poker.wav poker.imd $B/paquet/poker-squale/ && cp LICENSE $B/paquet/poker-squale/LICENSE.txt
+	for f in README.txt desc.yaml; do sed 's/@VERSION@/$(VERSION)/g;s/@DATE@/'$$(date +%F)'/' paquet/$$f > $B/paquet/poker-squale/$$f; done
+	$B/test_poker poker.rom $B/poker.sym cartes/cartes.txt $B/ecrans
+	python3 paquet/couverture.py $B/ecrans/titre.ppm paquet/squale.png $B/paquet/poker-squale.png
 clean:
 	rm -rf $B poker.rom poker.wav poker.imd

@@ -1,0 +1,13 @@
+title: Poker (Squale)
+author: Bénédicte Marty
+platform: squale
+date: @DATE@
+version-number: @VERSION@
+description: >
+  Video poker for the Apollo 7 Squale, a French computer of 1984. One player,
+  jacks or better, double or nothing. In French and in English. Port of Poker
+  for the Neo6502 by the same author, after the video poker of ASN Diffusion
+  for the Oric 1 (1983), with cards drawn for the Squale. The same game in
+  three forms: cartridge (.rom), tape (.wav, about six minutes) and floppy
+  disk (.imd). Tested in the Phosquale emulator only, never on a real Squale.
+tags: [jeu, cartes, poker, squale, 6809, beta]
