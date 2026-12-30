@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: EUPL-1.2
-"""Refait cartes.txt : cartes.py cartes.txt. Les figures sont dessinées ici, point par point, par moitié : la droite est le miroir de la gauche,
-et le bas de la carte le haut tourné d'un demi-tour. Le jeu se construit sans ce programme : cartes.txt est fourni."""
+"""Refait cartes.txt : cartes.py cartes.txt. Les figures sont dessinées ici, point par point ;
+le bas de la carte est le haut tourné d'un demi-tour. Le jeu se construit sans ce programme : cartes.txt est fourni."""
 import sys
 
 W, H = 48, 88
@@ -20,143 +20,129 @@ SIGNES = ["00011000 00111100 00111100 01111110 11111111 11111111 11111111 010110
           "00011000 00111100 00111100 01111110 01111110 11111111 01111110 01111110 00111100 00111100 00011000",
           "0001111000 0011111100 0011111100 0001111000 0110110110 1111111111 1111111111 0110110110 0000110000 0001111000"]
 # colonnes, hauteur du milieu, à l'endroit ; l'autre moitié est tournée
-G, M, D = 11, 20, 29
+G, M, D = 13, 20, 27
 C = 43.5
 PLACES = {"2": [(M, 13)], "3": [(M, 13), (M, C)], "4": [(G, 13), (D, 13)], "5": [(G, 13), (D, 13), (M, C)], "6": [(G, 13), (D, 13), (G, C), (D, C)],
           "7": [(G, 13), (D, 13), (G, C), (D, C), (M, 28, 1)], "8": [(G, 13), (D, 13), (G, C), (D, C), (M, 28)],
           "9": [(G, 13), (D, 13), (G, 33), (D, 33), (M, C)], "T": [(G, 13), (D, 13), (G, 33), (D, 33), (M, 23)]}
-# par couleur : habit, doublure, cheveux
-HABITS = ["BR#", "RBJ", "RCJ", "BCR"]
-CEINTURE = """
-#JJJJJJJJJJJJJJJJJJJ
-####################
-#JRJJRJJRJJRJJRJJRJJ
+# par signe : a et b, les habits ; h, les cheveux ; c, les reflets des cheveux du valet
+HABITS = [{"a": "B", "b": "R", "h": "#", "c": "B"}, {"a": "R", "b": "B", "h": "#", "c": "B"},
+          {"a": "R", "b": "C", "h": "J", "c": "#"}, {"a": "B", "b": "C", "h": "R", "c": "#"}]
+# moitié haute, sans le filet, l'index ni la ceinture : 38 points sur 36, depuis x = 5, y = 5
+VALET = """
+...............#######...###..........
+.............##BBBBBBB###RRR#.........
+...........##BBBBBBBBB#RRR##R#........
+..........#BBBBBBBBBBB#RR#..##....#...
+.........#BBBBBB#BBBB#RR#B#......#C#..
+.........#BBBBB#BBBBB#R#BBB#.....#C#..
+.........#BBB#############B#.....#C#.#
+..........###JJJJJJJJJJJJ###...#.#C##C
+...........#h############h#....C##C#CC
+..........#hh#..........#hh#...CCCCCCC
+..........#h#............#h#...C##C#CC
+..........##..###....###..##...#.#C##C
+.........#h#.#...#..#...#.#h#....#J#.#
+.........#h#..###....###..#h#....#J#..
+.........#h#...#......#...#h#....#J#..
+.........#h#..............#h#....#J#..
+........##hh#.....##.....#hh##...#J#..
+........#c###............###c#...#J#..
+........###c##...RRRR...##c###...#J#..
+.........#c#h#....RR....#h#c#....#J#..
+.........##h####......####h##....#J#..
+...........#..#J#....#J#..#......#J#..
+..........#...#JJ####JJ#...#.....#J#..
+.......####....#JJJJJJ#....####..#J#..
+.....##Jb##.....#JJJJ#.....##bJ######.
+....#JbJJb##.....#JJ#.....##bJJb#....#
+....#bJJbJ#J##...#bb#...##J#JbJJ###..#
+...#JJbbJJ#JJJ##.#bb#.##JJJ#JJbb#....#
+...#JbJJJb#JaJJJ##JJ##JJJaJ#bJJJ###..#
+...#bJJbbJ#JJaJJ#bJJb#JJaJJ#JbbJ#....#
+...##bbJJ##JaJJJ#bJJb#JJJaJ##JJbb####.
+..#aa####.#JaaaJ#bJJb#JaaaJ#.#####J#..
+..#aaaa#..#JJJaJ#bJJb#JaJJJ#..#aa#J#..
+.#aaaa#...#JJaJJ#bJJb#JJaJJ#...#a#J##.
+.#aaaa#..#JJaJaJ#bJJb#JaJaJJ#..#a#J##.
+.#aaa#...#JJJaJJ#bJJb#JJaJJJ#...##J##.
+"""
+DAME = """
+..........#.......##.......#..........
+..........##.....#JJ#.....##..........
+..........#J#...#JJJJ#...#J#..........
+..........#JJ#.#JJRRJJ#.#JJ#..........
+..........#JJJ#JJRRRRJJ#JJJ#..........
+..........#JRJJBJJRRJJ#JJRJ#..........
+..........#JJJJJJJJJJJJJJJJ#.....###..
+..........##################....#RRR#.
+.........#J#hhhhh#..#hhhhh#J#..#RRRRR#
+.........#J#hhhh#....#hhhh#J#..#RRJRR#
+........#J#hhh##......##hhh#J#.#RRRRR#
+........#J#hh#..........#hh#J#..#RRR#.
+.......#JJ#h#.###....###.#h#JJ#..###..
+.......#JJ#h#....#..#....#h#JJ#...V...
+.......#JJ#h#.###....###.#h#JJ#.V.V.V.
+.......#JJ#h#..#......#..#h#JJ#.VVVVV.
+......#JJJ#h#............#h#JJJ#..V...
+......#JJJ#h#.....##.....#h#JJJ#..V...
+......#JJJ#hh#..........#hh#JJJ#..V...
+......#JJ#hhh#...RRRR...#hhh#JJ#..V...
+.....#JJJ#hhhh#...RR...#hhhh#JJJ#.V...
+.....#JJJ#hh##h#......#h##hh#JJJ#.V...
+.....#JJ#h##..#.######.#..##h#JJ#.V...
+.....#JJ##.....J......J.....##JJ#.V...
+....#####.......J....J.......###h####.
+...#bbbb##.......J..J.......##bb#....#
+..#bbbbbb##.......JJ.......##bbb###..#
+..#bbbbbb#a##............##a#bbb#....#
+..#bbbbbb#JJa############aJJ#bbb###..#
+..#bbbbb##aaJaaaaaaaaaaaaJaa##bb#....#
+..##bbb#b#aaaaJJaJaaJaJJaaaa#b#bb####.
+..#b###b##aaaaaaJaJJaJaaaaaa##b###b#..
+.#bbbbb#.##aaaaaaJaaJaaaaaa##.#bbbbb#.
+.#bbbb#..#b#aaaaaaJJaaaaaa#b#..#bbbb#.
+.#bbbb#..#b#aaaaaJaaJaaaaa#b#..#bbbb#.
+#bbbb#..#bb#aaaaaJaaJaaaaa#bb#..#bbbb#
 """
 ROI = """
-...........#....#..#
-..........#J#..#J##J
-..........#JJ##JJ#JJ
-..........#JJJJJJJJJ
-..........#JRJJBJJRJ
-..........#JJJJJJJJJ
-..........##########
-..........#hh.......
-.........#hh........
-.........#hh..####..
-.........#hh........
-.........#hh..#B#...
-.........#hh........
-.........#hh.......#
-.........#hh....####
-.........#hhh.#####.
-.........#hhhh...RRR
-.........#hhhhhh....
-..........#hhhhhhhhh
-..........##hhhhhhhh
-........####hhhhhhhh
-......##aa###hhhhhhh
-.....#aaaaJ###hhhhhh
-....#aaaaaJJ.###hhhh
-...#aaaaaaaJ..#.####
-..#aaaaaaaaJJ..#...#
-.#aaaaaaaaaaJ#..#.#b
-.#aaaaaaaaaaJ..#..#b
-#aaa#aaaaaaaJJ...#bb
-#aaa#aaaaaaaaJ#..#bb
-#aaa#aaaaaaaaJ...#bJ
-#aaa#aaaaaaaaJJ..#bb
-#aaa#aaaaaaaaaJ#.#bb
-#aaa#aaaaaaaaaJ..#bJ
-#JJJ#aaaaaaaaaJ..#bb
-#JJJ#aaaaaaaaaJ#.#bb
-#...#aaaaaaaaaJ..#bJ
-#####aaaaaaaaaJ..#bb
-""" + CEINTURE
-DAME = """
-..............#..#..
-.............#J##J##
-............#JJJJJJJ
-............#JRJJBJJ
-...........#########
-..........#hhhhhhhhh
-.........#hhhhhhhh..
-.........#hhhhhh....
-........#hhhhh......
-........#hhhh..###..
-........#hhh........
-........#hhh..#B#...
-........#hhh..###...
-........#hhh........
-........#hhh.......#
-........#hhhh.......
-........#hhhh....RRR
-........#hhhh.....RR
-........#hhhhh......
-.......#hhhhh##.....
-.......#hhhh#.######
-.......#hhhh#.......
-......##hhh##J......
-.....#aa###aaJJJ....
-....#aaaaaaaaa#JJJJJ
-...#aaaaaaaaaaa#..JR
-..#aaaaaaaaaaaab#..J
-..#aaa#aaaaaaabbb#..
-.#aaaa#aaaaaaabbbb##
-.#aaa#aaaaaaaJbbbbbb
-#aaaa#aaaaaaaJbbJbbb
-#aaa#aaaaaaaaJbbbbbJ
-#aaa#aaaaaaaaJbbbbbb
-#aaa#aaaaaaaaJbbJbbb
-#JJJ#aaaaaaaaJbbbbbJ
-#JJJ#aaaaaaaaJbbbbbb
-#...#aaaaaaaaJbbJbbb
-#####aaaaaaaaJbbbbbJ
-""" + CEINTURE
-VALET = """
-....................
-............########
-..........##aaaaaaaa
-.........#aaaaaaaaaa
-.........#aaaJaaaJaa
-.........#aaaaaaaaaa
-..........##########
-.........#hhhhhhhhhh
-.........#hhhhhhhhhh
-........#hhhh.hh.hh.
-........#hhh..###...
-........#hhh........
-........#hhh..#B#...
-........#hhh........
-........#hhh.......#
-........#hhh........
-........#hhhh....RRR
-........#hhhhh......
-........#hhhh##.....
-.........####.######
-.............#......
-.........####JJJJJJJ
-.......##aaa#JJJJJJJ
-.....##aaaaaa#######
-....#aaaaaabbb#aaaaa
-...#aaaaaaabbbaaaaa#
-..#aaaaaaaabbbaaaaaJ
-..#aaa#aaaabbbaaaaa#
-.#aaaa#aaaabbbaaaaaa
-.#aaa#aaaaabbbaaaaa#
-#aaaa#aaaaabbbaaaaaJ
-#aaa#aaaaaabbbaaaaa#
-#aaa#aaaaaabbbaaaaaa
-#aaa#aaaaaabbbaaaaa#
-#JJJ#aaaaaabbbaaaaaJ
-#JJJ#aaaaaabbbaaaaa#
-#...#aaaaaabbbaaaaaa
-#####aaaaaabbbaaaaa#
-""" + CEINTURE
-# ce que tient la figure, à droite de la tête ; 8 colonnes depuis x = 38
-EPEE = "...#.... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ..#C#... ####### #JJJJJ# ####### ..#J#... ..#J#..."
-FLEUR = "..##.... .#RR###. #RRR#RR# #RRRRRR# .##JJ##. #RRJJRR# #RRRRRR# .##RR##. ...##... ...V.... ...V.VV. ...VVV.. ...V.... .V.V.... .VVV.... ...V.... ...V.... ...V.... ...V.... ...V.... ...V.... ...V...."
-LANCE = "...#.... ..#C#... ..#C#... .#CCC#.. .#CCC#.. #CCCCC#. #CCCCC#. .#CCC#.. ..#C#... ..###... ..#J#... ..#J#... ..#J#... ..#J#... ..#J#... ..#J#... ..#J#... ..#J#... ..#J#... ..#J#... ..#J#... ..#J#... ..#J#..."
-OBJETS = {"R": EPEE, "D": FLEUR, "V": LANCE}
+.........##......#JJ#......##.........
+.........#J#....#JRRJ#....#J#.....#...
+.........#JJ#..#JJRRJJ#..#JJ#....#C#..
+.........#JRJ##JJJJJJJJ##JRJ#....#C#..
+.........#JJJJJJJJJJJJJJJJJJ#....#C#..
+.........#JRRJJBBJJJJBBJJRRJ#....#C#..
+.........#JJJJJJJJJJJJJJJJJJ#....#C#..
+.........####################....#C#..
+..........##..............##.....#C#..
+.........#h#.####....####.#h#....#C#..
+.........#h#.....#..#.....#h#....#C#..
+........#hh#..###....###..#hh#...#C#..
+........#h#....#......#....#h#...#C#..
+........#h#................#h#...#C#..
+........#hh#......##......#hh#...#C#..
+........#hh#....##hh##....#hh#...#C#..
+.......#hhhh#.##h####h##.#hhhh#..#C#..
+.......#hhhhh#hh#....#hh#hhhhh#..#C#..
+.......#hhhhhhh#.####.#hhhhhhh#..#C#..
+........#h##hhhh#hhhh#hhhh##h#...#C#..
+........##.R#hhhhhhhhhhhh#R.##...#C#..
+.......#...RJ#hhhhhhhhhh#JR...########
+.....###..#aJJ#hhhhhhhh#JJa#..##JJJJJ#
+...##a#....#aJJ##hhhh##JJa#....#######
+..#aaa#.#...#aJJJ####JJJa#...#.##....#
+.#aaaa#......#aaJJJJJJaa#......#.##..#
+.#aaaa#..#...#aaaaaaaaaa#...#..##....#
+.#aaaa#......#aa#JJJJ#aa#......#.##..#
+#aaaaa#.#....#aa#JaaJ#aa#....#.##....#
+#aaaa#....#..#aa#JJJJ#aa#..#.....#####
+#aaaa#.......#aa#JaaJ#aa#........#J#aa
+#bbbb#..#....#aa#JJJJ#aa#....#..##J#bb
+#bbbb#.....#.#aa#JaaJ#aa#.#.....#JJJ#b
+#bbbb#.......#aa#JJJJ#aa#.......####b#
+#bbb#..#.....#aa#JaaJ#aa#.....#..#bbb#
+#bbb#.....#..#aa#JJJJ#aa#..#.....#bbb#
+"""
 
 
 def pose(t, dessin, x0, y0, c, deux=True, seul=False):
@@ -204,21 +190,20 @@ def cadre(t):
 
 
 def figure(t, rang, signe):
-    a, b, h = HABITS[signe]
     lignes = {"R": ROI, "D": DAME, "V": VALET}[rang].split()
-    assert len(lignes) == 41 and all(len(l) == 20 for l in lignes), (rang, len(lignes), [l for l in lignes if len(l) != 20])
+    assert len(lignes) == 36 and all(len(l) == 38 for l in lignes), rang
     demi = [["."] * W for _ in range(H // 2)]
-    for y, l in enumerate(OBJETS[rang].split()):
-        for x, c in enumerate(l):
-            if c != "." and 38 + x < W - 1:
-                demi[4 + y][38 + x] = c
+    for x in range(11, 44):                # le filet laisse la place de l'index
+        demi[4][x] = "#"
+    for y in range(4, 44):
+        demi[y][43] = "#"
+        if y > 23:
+            demi[y][4] = "#"
     for y, l in enumerate(lignes):
-        l = l.replace("a", a).replace("b", b).replace("h", h)
-        plein = l + l[::-1]
-        bord = [x for x, c in enumerate(plein) if c != "."]
-        for x, c in enumerate(plein):      # le blanc entre les bords cache ce qui est derrière
-            if bord and bord[0] <= x <= bord[-1]:
-                demi[3 + y][4 + x] = c
+        for x, c in enumerate(l):
+            demi[5 + y][5 + x] = HABITS[signe].get(c, c)
+    for x in range(5, 43):
+        demi[41][x], demi[42][x], demi[43][x] = "#JR"
     for y in range(H // 2):
         for x in range(W):
             t[y][x] = demi[y][x]
@@ -239,8 +224,8 @@ def carte(rang, signe):
         for p in PLACES[rang]:
             y0 = int(p[1] - h / 2 + 1)
             pose(t, d, p[0] - large, y0, c, deux=p[1] != C and len(p) == 2)
-    pose(t, LETTRES[rang], 2, 3, c)
-    pose(t, PETITS[signe], 2, 12, c)
+    pose(t, LETTRES[rang], 3, 4, c)
+    pose(t, PETITS[signe], 2, 13, c)
     cadre(t)
     return t
 
@@ -252,8 +237,8 @@ def dos():
             if x in (3, W - 4) or y in (3, H - 4):
                 t[y][x] = "C"
             else:                          # losanges, les mêmes tête en bas
-                u, v = (x + y - 67) % 14, (x - y + 20) % 14
-                t[y][x] = "C" if 0 in (u, v) else "." if u == v == 7 else "B"
+                u, v = (x + y - 67) % 20, (x - y + 20) % 20
+                t[y][x] = "C" if 0 in (u, v) else "." if abs(u - 10) + abs(v - 10) < 5 else "B"
     cadre(t)
     return t
 

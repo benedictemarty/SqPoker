@@ -6,7 +6,7 @@ Vidéo-poker à un joueur pour le Squale d'Apollo 7 (1984), en français et en a
 
 ![Présentation, écart et mise](docs/poker.png)
 
-**Version 0.1.0.** Essayé dans l'émulateur Phosquale ; pas encore sur un vrai Squale.
+**Version 0.2.0.** Essayé dans l'émulateur Phosquale ; pas encore sur un vrai Squale.
 
 ## Fabriquer et lancer
 
@@ -15,7 +15,7 @@ Vidéo-poker à un joueur pour le Squale d'Apollo 7 (1984), en français et en a
 | Support | Lancer dans l'émulateur | Fichier | Sur un Squale |
 |---|---|---|---|
 | Cartouche | `make run` | `poker.rom` | démarre seule |
-| Cassette | `make run-cassette` | `poker.wav`, 5 min 24 s | `E` à l'invite `*`, puis lecture |
+| Cassette | `make run-cassette` | `poker.wav`, 5 min 55 s | `E` à l'invite `*`, puis lecture |
 | Disquette | `make run-disquette` | `poker.imd`, simple densité | démarre seule, ou `D` |
 | SQDOS | `POKER`, une fois le fichier copié sur la disquette | `build/POKER.CMD` | |
 
@@ -60,5 +60,5 @@ Vidéo-poker à un joueur pour le Squale d'Apollo 7 (1984), en français et en a
 ## Crédits et licence
 
 - Jeu d'origine : Bénédicte Marty, 2026, d'après ASN Diffusion, 1983.
-- Cartes : dessins propres à cette version.
+- Cartes : dessins propres à cette version ; valets, dames et rois dessinés par Gemini (Google) sur un gabarit du projet, puis relevés, corrigés et déclinés point par point.
 - EUPL-1.2, voir [LICENSE](LICENSE).
