@@ -65,11 +65,10 @@ tests: all $B/test_poker $B/poker-sqdos.imd
 	$B/test_poker SUPPORTS $B/poker.jeu $B/poker.sym $B/cartes.bin poker.wav poker.imd $B/poker-sqdos.imd
 # dossier pour le catalogue Prophet, build/paquet/poker-squale, et sa jaquette
 VERSION := $(shell sed -n 's/.*Version \([0-9.]*[0-9]\).*/\1/p' README.md)
-dist: all $B/test_poker
-	rm -rf $B/paquet && mkdir -p $B/paquet/poker-squale $B/ecrans
+dist: all
+	rm -rf $B/paquet && mkdir -p $B/paquet/poker-squale
 	cp poker.rom poker.wav poker.imd $B/paquet/poker-squale/ && cp LICENSE $B/paquet/poker-squale/LICENSE.txt
 	for f in README.txt desc.yaml; do sed 's/@VERSION@/$(VERSION)/g;s/@DATE@/'$$(date +%F)'/' paquet/$$f > $B/paquet/poker-squale/$$f; done
-	$B/test_poker poker.rom $B/poker.sym cartes/cartes.txt $B/ecrans
-	python3 paquet/couverture.py $B/ecrans/titre.ppm paquet/squale.png $B/paquet/poker-squale.png
+	python3 paquet/couverture.py $B/paquet/poker-squale.png POKER "Video poker for the Squale" paquet/poker.jpg paquet/squale.png 10 200
 clean:
 	rm -rf $B poker.rom poker.wav poker.imd

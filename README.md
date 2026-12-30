@@ -61,4 +61,5 @@ Vidéo-poker à un joueur pour le Squale d'Apollo 7 (1984), en français et en a
 
 - Jeu d'origine : Bénédicte Marty, 2026, d'après ASN Diffusion, 1983.
 - Cartes : dessins propres à cette version ; valets, dames et rois dessinés par Gemini (Google) sur un gabarit du projet, puis relevés, corrigés et déclinés point par point.
+- Jaquette du catalogue : illustration de Gemini (Google).
 - EUPL-1.2, voir [LICENSE](LICENSE).
